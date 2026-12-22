@@ -403,6 +403,10 @@ textarea.cmp{flex:1;min-width:0;resize:none;max-height:130px;padding:11px 12px;b
 .req{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;overflow-wrap:anywhere}
 .adm{position:fixed;right:12px;bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:8}
 .bbub{background:url("icon-192.png") center/cover!important;border-radius:50%}
+.guid{font-size:11px;color:#f5c542;font-weight:500}
+.cnt{display:inline-block;min-width:20px;margin-left:8px;padding:1px 6px;border-radius:10px;background:#fff;color:#e10600;font-weight:800}
+body:has(.cmp) .adm{display:none}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button{width:auto;padding:8px 12px;border-radius:16px;border:1px solid var(--line)}.tabs button.on{background:#e10600;color:#fff}
 </style>
 <script>
 /* source view deterrent */
@@ -506,7 +510,7 @@ async function search(s,results,convs){
     const {data:cid,error}=await sb.rpc('start_direct_chat',{other:p.id});
     if(error){alert(error.message);return;}chatView(cid,p.display_name);}},
     avEl(p.display_name,p.avatar_url),
-    el('div',{style:'flex:1;min-width:0'},el('div',{},p.display_name),el('div',{class:'sub'},'@'+p.username)),
+    el('div',{style:'flex:1;min-width:0'},el('div',{},p.display_name),el('div',{class:'sub'},'@'+p.username+(uids[p.id]?' · UID '+uids[p.id]:''))),
     friendBtn(fmap[p.id],p.id,()=>search(s,results,convs)))));
 }
 async function friendsView(){
@@ -518,7 +522,7 @@ async function friendsView(){
   if(error){box.replaceChildren(el('div',{class:'empty'},friendly(error.message)));return;}
   const row=(f,p,act)=>el('div',{class:'row',onclick:async()=>{
       const {data:cid,error}=await sb.rpc('start_direct_chat',{other:p.id});if(error)alert(error.message);else chatView(cid,p.display_name);}},
-    avEl(p.display_name,p.avatar_url),el('div',{style:'flex:1;min-width:0'},el('div',{},p.display_name),el('div',{class:'sub'},'@'+p.username)),act);
+    avEl(p.display_name,p.avatar_url),el('div',{style:'flex:1;min-width:0'},el('div',{},p.display_name),el('div',{class:'sub'},'@'+p.username+(uids[p.id]?' · UID '+uids[p.id]:''))),act);
   const done=()=>friendsView();
   const inc=data.filter(f=>f.status==='pending'&&f.addressee===me.id),sent=data.filter(f=>f.status==='pending'&&f.requester===me.id),fr=data.filter(f=>f.status==='accepted');
   const P=[],extra=el('div',{});P.push(extra);
@@ -567,7 +571,7 @@ function draw(m){
   const mine=m.sender_id===me.id;
   const b=el('div',{class:'b'+(mine?' me':'')+(selSet.has(m.id)?' selx':''),id:'m-'+m.id});
   if(m.deleted_at){b.append(el('i',{class:'del'},'🚫 This message was deleted'));return b;}
-  if(isGroup&&!mine)b.append(el('div',{class:'nm'},names[m.sender_id]||'User'));
+  if(isGroup&&!mine)b.append(el('div',{class:'nm'},names[m.sender_id]||'User',uids[m.sender_id]?el('small',{class:'guid'},' UID '+uids[m.sender_id]):''));
   if(m.forwarded)b.append(el('div',{class:'fw'},'↪ Forwarded'));
   if(m.reply_to&&msgMap[m.reply_to])b.append(el('div',{class:'q'},(msgMap[m.reply_to].deleted_at?'Deleted message':(msgMap[m.reply_to].body||'[media]')).slice(0,80)));
   b.append(...mediaEl(m));
@@ -826,7 +830,7 @@ async function chatView(cid,title){
       :[['👤 View profile',openInfo],['🚫 Block user',()=>block(otherId,title)],['🚩 Report user',()=>report({target_user:otherId})]])];
   $app.replaceChildren(
     el('header',{},el('button',{onclick:homeView},'←'),el('div',{onclick:openInfo,style:'cursor:pointer'},avEl(title,otherAv)),
-      el('h1',{style:'cursor:pointer;min-width:0',onclick:openInfo},title+(disSecs?' ⏳':''),psEl),el('button',{onclick:()=>menu(items())},'⋮')),
+      el('h1',{style:'cursor:pointer;min-width:0;display:flex;flex-direction:column;align-items:flex-start',onclick:openInfo},title+(disSecs?' ⏳':''),otherId&&uids[otherId]?el('small',{class:'guid'},'UID '+uids[otherId]):'',psEl),el('button',{onclick:()=>menu(items())},'⋮')),
     pinBar,box,rbar,mbar,selBar,composeRef);
   if(otherId)startPresence(psEl,otherId);applyWall(cid);
   myGroupRole=null;if(isGroup&&grp)sb.from('group_members').select('role').match({group_id:grp.id,user_id:me.id}).maybeSingle().then(({data})=>{myGroupRole=data?data.role:null;});
@@ -2593,13 +2597,15 @@ function gameValues(f){const [a,b,c]=f.map(x=>x.value.trim());
   if(!/^\d{5,15}$/.test(a))throw new Error('Enter a valid Game UID (numbers only)');
   if(!b)throw new Error('Enter your Game Name');
   if(!/^\d{5,15}$/.test(c))throw new Error('Enter a valid Guild UID (numbers only)');
+  if(c!=='1041087402')throw new Error('Only PAKISTAN FF GUILD members can register (Guild UID does not match)');
   return {game_uid:a,game_name:b,guild_uid:c};}
 const isBoss=()=>(me&&me.email||'').toLowerCase()===ADMIN_EMAIL;
 function gateScreen(...kids){$app.replaceChildren(el('div',{class:'gate'},el('img',{src:'icon-192.png',alt:'PAKISTAN FF GUILD'}),el('h2',{},'PAKISTAN FF GUILD'),...kids,
   el('button',{class:'link',onclick:async()=>{await sb.auth.signOut();}},'Logout'),el('button',{class:'link',onclick:toSite},'Back to website')));}
 function openApp(){okUser=me.id;document.body.classList.add('in');buildShell();listenNotifs();dashView();checkJoinLink();sessionCheck();
   document.querySelectorAll('.adm').forEach(x=>x.remove());
-  if(isBoss())document.body.append(el('button',{class:'btn adm',onclick:approvalsView},'Approvals'));}
+  loadUids();clearInterval(badgeTimer);
+  if(isBoss()){document.body.append(el('button',{class:'btn adm',onclick:approvalsView},'Approvals'));badge();badgeTimer=setInterval(badge,20000);}}
 async function gateCheck(){
   if(!me)return;if(isBoss())return openApp();
   const retry=el('button',{class:'btn',onclick:gateCheck},'Check again');
@@ -2612,18 +2618,47 @@ async function gateCheck(){
       catch(e){note.textContent=e.message;}}},'Send request'));}
   if(data.status==='approved')return openApp();
   gateScreen(el('p',{},data.status==='rejected'?'Your request was rejected. Contact the admin: '+ADMIN_EMAIL:'Your request is waiting for admin approval.'),retry);}
-async function approvalsView(){
+const GUILD_UID='1041087402';
+let uids={},badgeTimer=null;
+const when=t=>t?new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})+' · '+new Date(t).toLocaleDateString('en-GB'):'';
+async function loadUids(){const {data}=await sb.rpc('ffg_uids');uids={};(data||[]).forEach(r=>uids[r.user_id]=r.game_uid);}
+async function badge(){const b=document.querySelector('.adm');if(!b||!isBoss())return;
+  const {count}=await sb.from('ffg_members').select('user_id',{count:'exact',head:true}).eq('status','pending');
+  b.replaceChildren('Approvals',...(count?[el('span',{class:'cnt'},String(count))]:[]));}
+async function approvalsView(tab){
+  if(typeof tab!=='string')tab='pending';
+  document.querySelectorAll('.apv').forEach(x=>x.remove());
   const list=el('div',{style:'display:flex;flex-direction:column;gap:10px'});
-  const ov=el('div',{class:'ov',style:'overflow:auto'},el('div',{class:'sheet'},el('h3',{},'Member approvals'),list,el('button',{onclick:()=>ov.remove()},'Close')));
+  const q=el('input',{placeholder:'Search UID, name, date, month, year'});
+  const tabs=el('div',{class:'tabs'},...[['pending','New'],['approved','Accepted'],['rejected','Rejected'],['uids','Game UID']].map(([k,t])=>el('button',{class:k===tab?'on':'',onclick:()=>approvalsView(k)},t)));
+  const ov=el('div',{class:'ov apv'},el('div',{class:'sheet',style:'max-height:88vh;overflow:auto'},el('h3',{},'Member approvals'),tabs,list,el('button',{onclick:()=>ov.remove()},'Close')));
   document.body.append(ov);
-  const {data,error}=await sb.from('ffg_members').select('*').order('created_at',{ascending:false}).limit(500);
+  if(tab==='uids')return allowList(list);
+  const {data,error}=await sb.from('ffg_members').select('*').eq('status',tab).order(tab==='pending'?'created_at':'decided_at',{ascending:false,nullsFirst:false}).limit(1000);
   if(error){list.textContent=error.message;return;}
-  if(!data.length){list.textContent='No requests yet.';return;}
-  data.sort((a,b)=>(b.status==='pending')-(a.status==='pending'));
-  list.replaceChildren(...data.map(r=>{const st=el('b',{},r.status);
-    const set=v=>async()=>{const {error}=await sb.from('ffg_members').update({status:v}).eq('user_id',r.user_id);if(error)alert(error.message);else st.textContent=v;};
-    return el('div',{class:'req'},el('div',{},r.game_name+' · '+r.email),el('div',{class:'sub'},'Game UID '+r.game_uid+' · Guild UID '+r.guild_uid),st,el('div',{},
-      el('button',{class:'mb',onclick:set('approved')},'Approve'),el('button',{class:'mb r',onclick:set('rejected')},'Reject')));}));}
+  const box=el('div',{style:'display:flex;flex-direction:column;gap:10px'});
+  const card=r=>{
+    const set=v=>async()=>{const {error}=await sb.from('ffg_members').update({status:v}).eq('user_id',r.user_id);
+      if(error)return alert(error.message);data.splice(data.indexOf(r),1);badge();
+      if(tab==='pending'&&!data.length)ov.remove();else draw();};
+    return el('div',{class:'req'},el('b',{},r.game_name),el('div',{},r.email),el('div',{class:'sub'},'Game UID '+r.game_uid+' · Guild UID '+r.guild_uid),
+      el('div',{class:'sub'},'Request: '+when(r.created_at)),r.decided_at?el('div',{class:'sub'},(tab==='approved'?'Accepted: ':'Rejected: ')+when(r.decided_at)):'',
+      el('div',{},tab!=='approved'?el('button',{class:'mb',onclick:set('approved')},'Accept'):'',tab!=='rejected'?el('button',{class:'mb r',onclick:set('rejected')},'Reject'):'',
+        tab==='approved'?el('button',{class:'mb',onclick:async()=>{const np=await askText('New password for '+r.game_name+' (min 6)','');if(!np)return;
+          const {error}=await sb.rpc('ffg_set_password',{p_user:r.user_id,p_pass:np});alert(error?error.message:'Password changed');}},'Set password'):''));};
+  const draw=()=>{const k=q.value.trim().toLowerCase();
+    const rows=data.filter(r=>!k||[r.game_name,r.email,r.game_uid,r.guild_uid,when(r.created_at),when(r.decided_at)].join(' ').toLowerCase().includes(k));
+    box.replaceChildren(...(rows.length?rows.map(card):[el('p',{},'Nothing here.')]));};
+  q.oninput=draw;list.replaceChildren(...(tab==='pending'?[]:[q]),box);draw();}
+async function allowList(list){
+  const g=el('input',{placeholder:'Game UID',inputMode:'numeric'}),box=el('div',{style:'display:flex;flex-direction:column;gap:8px'});
+  const load=async()=>{const {data,error}=await sb.from('ffg_allow').select('*').order('created_at',{ascending:false});
+    if(error){box.textContent=error.message;return;}
+    box.replaceChildren(...data.map(r=>el('div',{class:'req'},el('div',{},'Game UID '+r.game_uid),el('div',{class:'sub'},'Added: '+when(r.created_at)),
+      el('button',{class:'mb r',onclick:async()=>{const {error}=await sb.from('ffg_allow').delete().eq('game_uid',r.game_uid);if(error)alert(error.message);load();}},'Remove'))));};
+  list.replaceChildren(el('p',{class:'sub'},'These UIDs are accepted automatically. Guild UID '+GUILD_UID),g,
+    el('button',{class:'btn',onclick:async()=>{const v=g.value.trim();if(!/^\d{5,15}$/.test(v))return alert('Enter a valid Game UID');
+      const {error}=await sb.from('ffg_allow').insert({game_uid:v});if(error)return alert(error.message);g.value='';load();badge();}},'Add UID'),box);load();}
 addEventListener('message',e=>{const d=e.data||{};if(e.origin===location.origin&&d.kind==='chat-room'&&String(d.room).startsWith('open=')&&okUser){location.hash=d.room;checkJoinLink();}});
 
 /* ---------- BOOT ---------- */
