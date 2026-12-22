@@ -473,6 +473,43 @@ input[type=checkbox]:checked::after{left:21px}
 .admbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 12px;flex:none}
 .admbar b{color:#2be07a}.admbar .btn{width:auto;flex:none}
 </style>
+<style id="ffg-apv">
+body:not([data-nav="home"]) .adm{display:none}
+.tabs{flex:none;min-height:max-content}
+.apv .sheet{border:1px solid #ff2a1f;border-bottom:0;border-radius:22px 22px 0 0;background:linear-gradient(170deg,#220806,#0e0e14 45%);box-shadow:0 -8px 30px rgba(225,6,0,.35);padding:16px}
+.apv h3{margin:0 0 8px;font-style:italic;font-size:21px}
+.apv h3::before{content:"🛡 "}
+.apv .tabs{display:grid;grid-template-columns:1fr 1fr;padding:0 0 10px}
+.apv .sheet>button{width:100%;margin-top:12px;border:1px solid rgba(255,42,31,.5);border-radius:14px;padding:12px;text-align:center}
+.apv .req{border:1px solid rgba(255,42,31,.35);border-radius:14px;background:#14141c}
+.apv .mb{margin:8px 8px 0 0}
+.uidcard{display:flex;flex-direction:column;gap:8px;margin-top:12px;padding:14px}
+.uidcard .btn{width:100%}
+.urow{display:flex;gap:6px;flex-wrap:wrap}
+.urow button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid rgba(255,42,31,.4);background:#111017;color:#fff}
+</style>
+<style id="ffg-set">
+body:not([data-nav="home"]):not([data-nav="set"]) .adm,body.subset[data-nav="set"] .adm{display:none}
+body:not([data-nav="home"]) .adm{display:none}
+body[data-nav="set"]:not(.subset) .adm{display:block}
+.hbrand{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;font-style:italic}
+.hbrand img{width:34px;height:34px;border-radius:50%}.hbrand em{color:#ff2a1f}
+.smenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px;padding:10px;border:1px solid #ff2a1f;border-radius:20px;box-shadow:0 0 18px rgba(225,6,0,.3);flex:none}
+.scard{display:flex;align-items:center;gap:8px;padding:12px 8px;text-align:left;border-radius:14px;border:1px solid rgba(255,42,31,.45);background:linear-gradient(135deg,#1d0b0c,#0f0f15);color:#fff;min-width:0}
+.hex{flex:none;width:44px;height:48px;display:grid;place-items:center;font-size:21px;background:linear-gradient(160deg,#ff2a1f,#7d0300);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.stx{flex:1;min-width:0;display:flex;flex-direction:column}.stx b{font-size:13.5px}.stx small{font-size:11px;color:#AAB4BD}
+.scard i{font-style:normal;font-size:22px;color:#ff2a1f}
+.admcard{padding:8px!important;border-color:#ff2a1f!important;flex:none}
+.admcard .mb{width:100%;text-align:left;background:none;border:0;box-shadow:none;font-size:16px;padding:14px}
+.admcard .mb::after{content:"Access admin panel  ›";display:block;font-size:12px;font-weight:400;color:#AAB4BD}
+.pedit{display:flex;flex-direction:column;gap:8px;padding:18px!important;background:radial-gradient(420px 200px at 50% 0,rgba(225,6,0,.45),transparent),#101018!important;flex:none}
+.pedit .row0{flex-direction:column;align-items:center;gap:10px}
+.pedit .av.big{width:112px;height:112px;border:3px solid #ff2a1f;box-shadow:0 0 22px rgba(255,42,31,.7)}
+.pedit .row0 .mb{border:1px solid rgba(255,42,31,.6);background:#1a0c0e;border-radius:22px;padding:9px 20px}
+.pedit label{font-size:12px;font-weight:700;color:#f5c542;margin:4px 4px -2px}
+.pedit input{width:100%;background:#14141c;padding:14px}
+.pedit>.mb{width:100%;margin-top:10px;padding:14px;border-radius:26px;border:0;color:#fff;font-weight:800;background:linear-gradient(135deg,#ff2a1f,#b80500);box-shadow:0 6px 18px rgba(225,6,0,.45)}
+</style>
 </head>
 <body>
 <div id="shell"><header id="top"></header><div id="cols"><nav id="side"></nav><section id="clist"></section><main id="app"></main><aside id="right"></aside></div><nav id="bnav"></nav><button id="fab" aria-label="New"></button></div>
@@ -1255,8 +1292,7 @@ async function adminView(){
   const box=el('div',{class:'list'},skel());
   const tabs=el('div',{class:'tabs sm'},[['o','Stats'],['u','Users'],['c','Comms'],['r','Reports'],['a','Send'],['p','Rules']].map(([k,l])=>
     el('button',{class:atab===k?'on':'',onclick:()=>{atab=k;adminView();}},l)));
-  $app.replaceChildren(el('header',{},el('button',{onclick:settingsView},'←'),el('h1',{},'🛡 Admin')),el('div',{class:'admhero'},el('img',{src:'icon-192.png',alt:''}),el('div',{},el('h2',{},'Admin ',el('em',{},'Dashboard')),el('div',{class:'sub'},'Manage your guild with full control'))),tabs,box,
-    el('div',{class:'card admbar'},el('div',{},el('b',{},'✔ Admin access: Active'),el('div',{class:'sub'},'Approvals and Game UID')),el('button',{class:'btn apb',onclick:()=>approvalsView('pending')},'🛡 Approvals')));badge();
+  $app.replaceChildren(el('header',{},el('button',{onclick:settingsView},'←'),el('h1',{},'🛡 Admin')),el('div',{class:'admhero'},el('img',{src:'icon-192.png',alt:''}),el('div',{},el('h2',{},'Admin ',el('em',{},'Dashboard')),el('div',{class:'sub'},'Manage your guild with full control'))),tabs,box);badge();
   try{await({o:aOverview,u:aUsers,c:aComms,r:aReports,a:aAnnounce,p:aSettings})[atab](box);}
   catch(e){box.replaceChildren(el('div',{class:'empty'},friendly(e.message)));}
 }
@@ -1265,7 +1301,14 @@ async function aOverview(box){
   const {count}=await sb.from('reports').select('id',{count:'exact',head:true}).eq('status','open');
   const st=[['Registered users',data.users],['Active (24h)',data.active_users],['Communities',data.communities],
     ['Groups',data.groups],['Messages',data.messages],['Open reports',count||0]];
-  box.replaceChildren(el('div',{class:'grid'},st.map(([l,v])=>el('div',{class:'stat'},el('b',{},String(v)),el('span',{},l)))));
+  box.replaceChildren(el('div',{class:'grid'},st.map(([l,v])=>el('div',{class:'stat'},el('b',{},String(v)),el('span',{},l)))),uidCard());
+}
+function uidCard(){
+  const g=el('input',{placeholder:'Game UID',inputMode:'numeric',maxLength:15}),gu=el('input',{value:GUILD_UID,readOnly:true});
+  return el('div',{class:'card uidcard'},el('b',{},'➕ Add member (auto approve)'),el('div',{class:'sub'},'Game UID'),g,el('div',{class:'sub'},'Guild UID'),gu,
+    el('button',{class:'btn',onclick:async()=>{const v=g.value.trim();if(!/^\d{5,15}$/.test(v))return alert('Enter a valid Game UID');
+      const {error}=await sb.from('ffg_allow').insert({game_uid:v});if(error)return alert(error.code==='23505'?'This Game UID is already added':error.message);g.value='';alert('Game UID added');}},'Add member'),
+    el('div',{class:'urow'},...[['uids','📋 Added UIDs'],['approved','✅ Accepted'],['rejected','⛔ Rejected']].map(([k,t])=>el('button',{onclick:()=>approvalsView(k)},t))));
 }
 async function aUsers(box){
   const {data,error}=await sb.from('profiles').select('id,username,display_name,role,is_suspended,created_at')
@@ -2667,7 +2710,7 @@ function gateScreen(...kids){$app.replaceChildren(el('div',{class:'gate'},el('im
 function openApp(){okUser=me.id;document.body.classList.add('in');buildShell();listenNotifs();dashView();checkJoinLink();sessionCheck();
   document.querySelectorAll('.adm').forEach(x=>x.remove());
   loadUids();clearInterval(badgeTimer);
-  if(isBoss()){badge();badgeTimer=setInterval(badge,20000);}}
+  if(isBoss()){document.querySelectorAll('.adm').forEach(x=>x.remove());document.body.append(el('button',{class:'btn adm apb',onclick:()=>approvalsView('pending')},'🛡 Approvals'));badge();badgeTimer=setInterval(badge,20000);}}
 async function gateCheck(){
   if(!me)return;if(isBoss())return openApp();
   const retry=el('button',{class:'btn',onclick:gateCheck},'Check again');
@@ -2730,10 +2773,16 @@ const SEC={'Privacy':'p','Blocked users':'p','Appearance':'a','Notifications':'n
 const SCATS=[['e','👤 Edit profile'],['p','🔒 Privacy'],['s','🔐 Security & account'],['n','🔔 Notifications'],['a','🎨 Appearance & app'],['o','ℹ️ Storage & about']];
 let setCat=null,showCat=null;
 function groupSettings(){const list=$app.querySelector('.list'),h=$app.querySelector('header');if(!list)return;
-  let c='e';const items=[...list.children],menuBox=el('div',{class:'card'},...SCATS.map(([k,t])=>mbtn(t+'  ›',()=>showCat(k))));
+  let c='e';const items=[...list.children],SUB={e:'Update your profile info',p:'Manage your privacy',s:'Secure your account',n:'Control notifications',a:'Customize your app',o:'Manage storage & info'},
+    menuBox=el('div',{class:'smenu'},...SCATS.map(([k,t])=>el('button',{class:'scard',onclick:()=>showCat(k)},el('span',{class:'hex'},t.split(' ')[0]),
+      el('span',{class:'stx'},el('b',{},t.slice(t.indexOf(' ')+1)),el('small',{},SUB[k])),el('i',{},'›'))));
   items.forEach(x=>{const t=x.textContent;if(x.classList.contains('sec'))c=SEC[t.trim()]||c;x.dataset.c=t.includes('Admin dashboard')?'m':t.includes('Install app')&&x.classList.contains('card')?'a':c;});
-  list.prepend(menuBox);
-  showCat=k=>{setCat=k;menuBox.style.display=k?'none':'';items.forEach(x=>x.style.display=(k?x.dataset.c===k:x.dataset.c==='m')?'':'none');
+  list.prepend(menuBox);list.classList.add('setl');
+  h.append(el('div',{class:'hbrand'},el('img',{src:'icon-192.png',alt:''}),el('span',{},el('em',{},'PAKISTAN '),'FF GUILD')));
+  items.filter(x=>x.dataset.c==='m').forEach(x=>x.classList.add('admcard'));
+  const pc=items.find(x=>x.dataset.c==='e'&&x.classList.contains('card'));
+  if(pc){pc.classList.add('pedit');pc.querySelectorAll(':scope > input:not([type=file])').forEach(i=>i.before(el('label',{},({'Display name':'Name'})[i.placeholder]||i.placeholder)));}
+  showCat=k=>{setCat=k;document.body.classList.toggle('subset',!!k);menuBox.style.display=k?'none':'';items.forEach(x=>x.style.display=(k?x.dataset.c===k:x.dataset.c==='m')?'':'none');
     h.querySelector('h1').textContent=k?SCATS.find(a=>a[0]===k)[1]:'Settings';};
   h.querySelector('button').onclick=()=>setCat?showCat(null):dashView();showCat(setCat);}
 /* phone back button: one step at a time */
