@@ -402,6 +402,7 @@ textarea.cmp{flex:1;min-width:0;resize:none;max-height:130px;padding:11px 12px;b
 .gate img{width:88px;height:88px;border-radius:50%;margin:auto}
 .req{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;overflow-wrap:anywhere}
 .adm{position:fixed;right:12px;bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:8}
+.bbub{background:url("icon-192.png") center/cover!important;border-radius:50%}
 </style>
 <script>
 /* source view deterrent */
@@ -463,7 +464,7 @@ function authView(){
   $app.replaceChildren(
     el('header',{},el('h1',{},el('span',{class:'logo'},'PAKISTAN '),'FF GUILD')),
     el('div',{class:'auth'},el('h2',{},mode==='login'?'Welcome back':'Create your account'),
-      el('div',{class:'sub'},'One Community, Endless Connections.'),
+      el('div',{class:'sub'},'One Nation • One Guild • One Family!'),
       email,user,name,...gf,pass,agreeRow,note,go,sw,mode==='login'?forgot:'',
       el('button',{class:'link',onclick:landingView},'← Back'),
       el('div',{class:'sub'},el('a',{href:'#terms'},'Terms'),' · ',el('a',{href:'#privacy'},'Privacy Policy'))));
@@ -1355,7 +1356,7 @@ function legalView(k){
 function landingView(){
   $app.replaceChildren(el('div',{class:'list'},
     el('div',{class:'hero'},el('img',{src:'icon-192.png',alt:'PAKISTAN FF GUILD logo',width:96,height:96}),
-      el('h1',{},el('span',{class:'logo'},'PAKISTAN '),'FF GUILD'),el('p',{},'One Community, Endless Connections.'),
+      el('h1',{},el('span',{class:'logo'},'PAKISTAN '),'FF GUILD'),el('p',{},'One Nation • One Guild • One Family!'),
       el('button',{class:'btn',onclick:()=>{mode='register';authView();}},'Get started'),
       el('button',{class:'link',onclick:()=>{mode='login';authView();}},'I already have an account')),
     el('div',{class:'feats'},FEATS.map(([i,t,d])=>el('div',{class:'feat'},el('div',{class:'fi'},i),
@@ -1594,7 +1595,7 @@ async function loadRight(){
   const r=document.getElementById('right');if(!r)return;
   r.replaceChildren(
     el('div',{class:'pc'},el('h3',{},iconEl('groups'),'Community Info'),
-      el('div',{class:'brandbig'},el('span',{class:'g'},'CHAT'),'VERSE'),el('div',{class:'sub'},'Connect • Chat • Share • Grow Together'),
+      el('div',{class:'brandbig'},el('span',{class:'g'},'PAKISTAN '),'FF GUILD'),el('div',{class:'sub'},'Connect • Chat • Share • Grow Together'),
       el('div',{class:'stats3'},stat3(st&&st.members,'Members'),stat3(st&&st.online,'Online'),stat3(st&&st.communities,'Communities')),
       el('button',{class:'btn',onclick:async()=>joinByCode(await askText('Paste invite link or code'))},'Join Community')),
     el('div',{class:'pc'},el('h3',{},'Online friends'),...(of&&of.length?of.map(f=>el('div',{class:'mini',onclick:()=>profileView(f.id,f.name)},
@@ -1767,7 +1768,7 @@ async function dashView(){
     feedList(fb,f==='communities'?{filter:'communities',empty:'No community posts yet. Join a community to see its posts.'}:{filter:'all'});};
   $app.replaceChildren(hdr(el('button',{onclick:friendsView},'🤝',el('span',{class:'badge fbadge hide'}))),tabBar('d'),
     el('div',{class:'banner'},el('div',{class:'bbub'}),el('div',{},el('div',{class:'bw'},'Welcome to'),
-      el('div',{class:'bt'},el('span',{class:'g'},'CHAT'),'VERSE'),el('div',{class:'bs'},'One Community, Endless Connections.'))),
+      el('div',{class:'bt'},el('span',{class:'g'},'PAKISTAN '),'FF GUILD'),el('div',{class:'bs'},'One Nation • One Guild • One Family!'))),
     chips,wrap);
   show('all');updateFriendBadge();
 }
