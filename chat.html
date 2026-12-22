@@ -1379,7 +1379,7 @@ const route=()=>{const h=location.hash;
 addEventListener('hashchange',()=>{const h=location.hash;if(h==='#privacy'||h==='#terms')legalView(h.slice(1));});
 
 /* ---------- PUSH ---------- */
-const VAPID_PUBLIC='BLrk-kIS-jzbmQbxdy2RLSQB2i1WlHaUdjqqMYO9vGkBUe8eb8EQWpA1piL5sqL1h-F2o0UMqXeF5ESVRtwndxg';
+const VAPID_PUBLIC='BAggWd3CYCCt8BikmPvmyWMSdbHyelRjYLbenaFDHoY5iHNODjawH8oE9XG--nUxpHE-DCG7VJowntjtZcJewCU';
 const b64u=x=>{const p='='.repeat((4-x.length%4)%4);return Uint8Array.from(atob((x+p).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));};
 async function enablePush(silent){
   const say=m=>{if(!silent)alert(m);};
