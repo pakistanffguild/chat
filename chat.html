@@ -445,6 +445,34 @@ textarea.cmp{border-radius:24px!important;background:#1b1b24;border:0}
 @media(min-width:1500px){body{font-size:16px}.b{max-width:52%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<style id="ffg-mock">
+/* mockup look */
+header h1,.brand{font-weight:800}
+.banner{border:1px solid rgba(255,42,31,.55);background:linear-gradient(120deg,#1a0505 30%,#5c0805 75%,#14040a)!important;box-shadow:0 0 18px rgba(225,6,0,.3)}
+.banner .bbub{width:76px;height:76px;flex:none;border:2px solid #ff2a1f;box-shadow:0 0 14px rgba(255,42,31,.6)}
+.tabs{border:0;background:none;gap:8px;padding:8px 12px;overflow-x:auto}
+.tabs button,.tabs.sm button{flex:1 0 auto;border:1px solid rgba(255,42,31,.35)!important;border-radius:22px;padding:9px 14px;background:#111017;color:#fff}
+.tabs .on{background:linear-gradient(135deg,#ff2a1f,#b80500)!important;box-shadow:0 0 12px rgba(255,42,31,.5)}
+.row .av,.av.big{border:2px solid #ff2a1f;box-shadow:0 0 10px rgba(255,42,31,.35)}
+.badge{background:#ff2a1f;color:#fff}
+#bnav .nb.on{margin:4px;border-radius:14px;background:linear-gradient(160deg,#ff2a1f,#9d0400)!important;box-shadow:0 0 14px rgba(255,42,31,.55)}
+#bnav .nb.on svg{background:none}
+/* red switches */
+input[type=checkbox]{appearance:none;width:44px!important;height:26px;flex:none;border-radius:20px!important;background:#33333f;position:relative;cursor:pointer}
+input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+input[type=checkbox]:checked{background:#e10600}
+input[type=checkbox]:checked::after{left:21px}
+/* admin dashboard */
+.admhero{display:flex;gap:14px;align-items:center;margin:12px;padding:16px;border-radius:18px;border:1px solid #ff2a1f;background:linear-gradient(120deg,#120606,#3d0705);flex:none}
+.admhero img{width:64px;height:64px;border-radius:50%}
+.admhero h2{margin:0;font-style:italic}.admhero em{color:#ff2a1f}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{--c:255,42,31;border:1px solid rgba(var(--c),.6);border-radius:16px;background:linear-gradient(135deg,rgba(var(--c),.28),#101018 65%)}
+.stat b{color:#fff!important}
+.stat:nth-child(2),.stat:nth-child(5){--c:30,220,100}.stat:nth-child(3){--c:150,70,255}.stat:nth-child(4){--c:255,180,0}.stat:nth-child(6){--c:20,140,255}
+.admbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 12px;flex:none}
+.admbar b{color:#2be07a}.admbar .btn{width:auto;flex:none}
+</style>
 </head>
 <body>
 <div id="shell"><header id="top"></header><div id="cols"><nav id="side"></nav><section id="clist"></section><main id="app"></main><aside id="right"></aside></div><nav id="bnav"></nav><button id="fab" aria-label="New"></button></div>
@@ -1227,7 +1255,8 @@ async function adminView(){
   const box=el('div',{class:'list'},skel());
   const tabs=el('div',{class:'tabs sm'},[['o','Stats'],['u','Users'],['c','Comms'],['r','Reports'],['a','Send'],['p','Rules']].map(([k,l])=>
     el('button',{class:atab===k?'on':'',onclick:()=>{atab=k;adminView();}},l)));
-  $app.replaceChildren(el('header',{},el('button',{onclick:settingsView},'←'),el('h1',{},'🛡 Admin')),el('div',{class:'card'},mbtn('👥 Guild members: add Game UID, accepted, rejected',()=>approvalsView('uids'))),tabs,box);
+  $app.replaceChildren(el('header',{},el('button',{onclick:settingsView},'←'),el('h1',{},'🛡 Admin')),el('div',{class:'admhero'},el('img',{src:'icon-192.png',alt:''}),el('div',{},el('h2',{},'Admin ',el('em',{},'Dashboard')),el('div',{class:'sub'},'Manage your guild with full control'))),tabs,box,
+    el('div',{class:'card admbar'},el('div',{},el('b',{},'✔ Admin access: Active'),el('div',{class:'sub'},'Approvals and Game UID')),el('button',{class:'btn apb',onclick:()=>approvalsView('pending')},'🛡 Approvals')));badge();
   try{await({o:aOverview,u:aUsers,c:aComms,r:aReports,a:aAnnounce,p:aSettings})[atab](box);}
   catch(e){box.replaceChildren(el('div',{class:'empty'},friendly(e.message)));}
 }
@@ -2638,7 +2667,7 @@ function gateScreen(...kids){$app.replaceChildren(el('div',{class:'gate'},el('im
 function openApp(){okUser=me.id;document.body.classList.add('in');buildShell();listenNotifs();dashView();checkJoinLink();sessionCheck();
   document.querySelectorAll('.adm').forEach(x=>x.remove());
   loadUids();clearInterval(badgeTimer);
-  if(isBoss()){document.body.append(el('button',{class:'btn adm',onclick:approvalsView},'Approvals'));badge();badgeTimer=setInterval(badge,20000);}}
+  if(isBoss()){badge();badgeTimer=setInterval(badge,20000);}}
 async function gateCheck(){
   if(!me)return;if(isBoss())return openApp();
   const retry=el('button',{class:'btn',onclick:gateCheck},'Check again');
@@ -2655,9 +2684,9 @@ const GUILD_UID='1041087402';
 let uids={},badgeTimer=null;
 const when=t=>t?new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})+' · '+new Date(t).toLocaleDateString('en-GB'):'';
 async function loadUids(){const {data}=await sb.rpc('ffg_uids');uids={};(data||[]).forEach(r=>uids[r.user_id]=r.game_uid);}
-async function badge(){const b=document.querySelector('.adm');if(!b||!isBoss())return;
+async function badge(){const bs=document.querySelectorAll('.apb');if(!bs.length||!isBoss())return;
   const {count}=await sb.from('ffg_members').select('user_id',{count:'exact',head:true}).eq('status','pending');
-  b.replaceChildren('Approvals',...(count?[el('span',{class:'cnt'},String(count))]:[]));}
+  bs.forEach(b=>b.replaceChildren('🛡 Approvals',...(count?[el('span',{class:'cnt'},String(count))]:[])));}
 async function approvalsView(tab){
   if(typeof tab!=='string')tab='pending';
   document.querySelectorAll('.apv').forEach(x=>x.remove());
