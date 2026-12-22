@@ -415,7 +415,14 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f12'||((e.ctr
 <script>
 const SB_URL="https://dcvcimnexlerpsjzjixb.supabase.co";
 const SB_KEY="sb_publishable_Umg5nv4-S4Nyr3MOWd6PsA_kBXAfWKi";
+const recovering=/type=recovery/.test(location.hash);
 const sb=supabase.createClient(SB_URL,SB_KEY);
+let askedNewPass=false;
+async function newPassword(){if(askedNewPass)return;askedNewPass=true;
+  const np=await askText('Enter your new password (min 6 characters)','',{type:'password'});if(!np)return;
+  const {error}=await sb.auth.updateUser({password:np});alert(error?error.message:'Password changed');
+  if(error){askedNewPass=false;newPassword();}}
+sb.auth.onAuthStateChange((ev,session)=>{if(session&&(ev==='PASSWORD_RECOVERY'||recovering))setTimeout(newPassword,1500);});
 const $app=document.getElementById('app');
 let me=null,mode='login',chan=null,curConv=null,seen=new Set();
 
@@ -438,7 +445,7 @@ function authView(){
   const go=el('button',{class:'btn'},mode==='login'?'Login':'Create account');
   const forgot=el('button',{class:'link',onclick:async()=>{
     if(!email.value){note.textContent='Enter your email first';return;}
-    const {error}=await sb.auth.resetPasswordForEmail(email.value);
+    const {error}=await sb.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:location.origin+location.pathname});
     note.style.color=error?'#c0392b':'#f5c542';note.textContent=error?error.message:'Reset link sent to your email';}},'Forgot password?');
   const sw=el('button',{class:'link',onclick:()=>{mode=mode==='login'?'register':'login';authView();}},
     mode==='login'?'New here? Register':'Have an account? Login');
