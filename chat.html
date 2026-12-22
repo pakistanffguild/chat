@@ -1166,6 +1166,7 @@ async function settingsView(){
         mbtn('Log out other devices',async()=>{const {error}=await sb.auth.signOut({scope:'others'});alert(error?error.message:'All other devices were logged out');}),
         el('a',{class:'mb',href:'mailto:'+CONTACT+'?subject='+encodeURIComponent('Delete my PAKISTAN FF GUILD account')+'&body='+encodeURIComponent('Please delete my account: '+me.email)},'Request account deletion'),
         mbtn('Logout',async()=>{await unsubPush();await sb.auth.signOut();},'r'))));
+  groupSettings();
   const {data:bl}=await sb.from('contacts').select('contact_id,profiles!contacts_contact_id_fkey(display_name)').eq('user_id',me.id).eq('is_blocked',true);
   blk.replaceChildren(...((bl&&bl.length)?bl.map(b=>el('div',{class:'row0'},el('span',{style:'flex:1'},b.profiles?.display_name||'User'),
     mbtn('Unblock',async()=>{await sb.from('contacts').update({is_blocked:false}).match({user_id:me.id,contact_id:b.contact_id});settingsView();}))):[el('div',{class:'sub'},'No blocked users')]));
@@ -1194,7 +1195,7 @@ async function adminView(){
   const box=el('div',{class:'list'},skel());
   const tabs=el('div',{class:'tabs sm'},[['o','Stats'],['u','Users'],['c','Comms'],['r','Reports'],['a','Send'],['p','Rules']].map(([k,l])=>
     el('button',{class:atab===k?'on':'',onclick:()=>{atab=k;adminView();}},l)));
-  $app.replaceChildren(el('header',{},el('button',{onclick:settingsView},'←'),el('h1',{},'🛡 Admin')),tabs,box);
+  $app.replaceChildren(el('header',{},el('button',{onclick:settingsView},'←'),el('h1',{},'🛡 Admin')),el('div',{class:'card'},mbtn('👥 Guild members: add Game UID, accepted, rejected',()=>approvalsView('uids'))),tabs,box);
   try{await({o:aOverview,u:aUsers,c:aComms,r:aReports,a:aAnnounce,p:aSettings})[atab](box);}
   catch(e){box.replaceChildren(el('div',{class:'empty'},friendly(e.message)));}
 }
@@ -2633,10 +2634,12 @@ async function approvalsView(tab){
   const tabs=el('div',{class:'tabs'},...[['pending','New'],['approved','Accepted'],['rejected','Rejected'],['uids','Game UID']].map(([k,t])=>el('button',{class:k===tab?'on':'',onclick:()=>approvalsView(k)},t)));
   const ov=el('div',{class:'ov apv'},el('div',{class:'sheet',style:'max-height:88vh;overflow:auto'},el('h3',{},'Member approvals'),tabs,list,el('button',{onclick:()=>ov.remove()},'Close')));
   document.body.append(ov);
+  ['pending','approved','rejected'].forEach(async(k,i)=>{const {count}=await sb.from('ffg_members').select('user_id',{count:'exact',head:true}).eq('status',k);tabs.children[i].append(' ('+(count||0)+')');});
   if(tab==='uids')return allowList(list);
   const {data,error}=await sb.from('ffg_members').select('*').eq('status',tab).order(tab==='pending'?'created_at':'decided_at',{ascending:false,nullsFirst:false}).limit(1000);
   if(error){list.textContent=error.message;return;}
   const box=el('div',{style:'display:flex;flex-direction:column;gap:10px'});
+  const drop=async id=>{let d=sb.from('ffg_members').delete().eq('status','rejected');if(id)d=d.eq('user_id',id);const {error}=await d;if(error)alert(error.message);else approvalsView('rejected');};
   const card=r=>{
     const set=v=>async()=>{const {error}=await sb.from('ffg_members').update({status:v}).eq('user_id',r.user_id);
       if(error)return alert(error.message);data.splice(data.indexOf(r),1);badge();
@@ -2644,12 +2647,13 @@ async function approvalsView(tab){
     return el('div',{class:'req'},el('b',{},r.game_name),el('div',{},r.email),el('div',{class:'sub'},'Game UID '+r.game_uid+' · Guild UID '+r.guild_uid),
       el('div',{class:'sub'},'Request: '+when(r.created_at)),r.decided_at?el('div',{class:'sub'},(tab==='approved'?'Accepted: ':'Rejected: ')+when(r.decided_at)):'',
       el('div',{},tab!=='approved'?el('button',{class:'mb',onclick:set('approved')},'Accept'):'',tab!=='rejected'?el('button',{class:'mb r',onclick:set('rejected')},'Reject'):'',
+        tab==='rejected'?el('button',{class:'mb r',onclick:async()=>{if(await askYes('Delete this record?'))drop(r.user_id);}},'Delete'):'',
         tab==='approved'?el('button',{class:'mb',onclick:async()=>{const np=await askText('New password for '+r.game_name+' (min 6)','');if(!np)return;
           const {error}=await sb.rpc('ffg_set_password',{p_user:r.user_id,p_pass:np});alert(error?error.message:'Password changed');}},'Set password'):''));};
   const draw=()=>{const k=q.value.trim().toLowerCase();
     const rows=data.filter(r=>!k||[r.game_name,r.email,r.game_uid,r.guild_uid,when(r.created_at),when(r.decided_at)].join(' ').toLowerCase().includes(k));
     box.replaceChildren(...(rows.length?rows.map(card):[el('p',{},'Nothing here.')]));};
-  q.oninput=draw;list.replaceChildren(...(tab==='pending'?[]:[q]),box);draw();}
+  q.oninput=draw;list.replaceChildren(...(tab==='pending'?[]:[q]),tab==='rejected'&&data.length?el('button',{class:'mb r',onclick:async()=>{if(await askYes('Delete ALL rejected records?'))drop();}},'Clear all rejected'):'',box);draw();}
 async function allowList(list){
   const g=el('input',{placeholder:'Game UID',inputMode:'numeric'}),box=el('div',{style:'display:flex;flex-direction:column;gap:8px'});
   const load=async()=>{const {data,error}=await sb.from('ffg_allow').select('*').order('created_at',{ascending:false});
@@ -2661,6 +2665,26 @@ async function allowList(list){
       const {error}=await sb.from('ffg_allow').insert({game_uid:v});if(error)return alert(error.message);g.value='';load();badge();}},'Add UID'),box);load();}
 addEventListener('message',e=>{const d=e.data||{};if(e.origin===location.origin&&d.kind==='chat-room'&&String(d.room).startsWith('open=')&&okUser){location.hash=d.room;checkJoinLink();}});
 
+const SEC={'Privacy':'p','Blocked users':'p','Appearance':'a','Notifications':'n','Muted chats':'n','Security':'s','Account':'s','Storage':'o'};
+const SCATS=[['e','👤 Edit profile'],['p','🔒 Privacy'],['s','🔐 Security & account'],['n','🔔 Notifications'],['a','🎨 Appearance & app'],['o','ℹ️ Storage & about']];
+let setCat=null,showCat=null;
+function groupSettings(){const list=$app.querySelector('.list'),h=$app.querySelector('header');if(!list)return;
+  let c='e';const items=[...list.children],menuBox=el('div',{class:'card'},...SCATS.map(([k,t])=>mbtn(t+'  ›',()=>showCat(k))));
+  items.forEach(x=>{const t=x.textContent;if(x.classList.contains('sec'))c=SEC[t.trim()]||c;x.dataset.c=t.includes('Admin dashboard')?'m':t.includes('Install app')&&x.classList.contains('card')?'a':c;});
+  list.prepend(menuBox);
+  showCat=k=>{setCat=k;menuBox.style.display=k?'none':'';items.forEach(x=>x.style.display=(k?x.dataset.c===k:x.dataset.c==='m')?'':'none');
+    h.querySelector('h1').textContent=k?SCATS.find(a=>a[0]===k)[1]:'Settings';};
+  h.querySelector('button').onclick=()=>setCat?showCat(null):dashView();showCat(setCat);}
+/* phone back button: one step at a time */
+function goBack(){const o=[...document.querySelectorAll('.ov')].pop();if(o){o.remove();return true;}
+  const nav=document.body.dataset.nav;
+  if($app.querySelector('#msgs')){homeView();return true;}
+  if(nav==='set'&&setCat){showCat(null);return true;}
+  if(nav!=='home'){dashView();return true;}return false;}
+const arm=()=>{if(okUser&&!(history.state&&history.state.ffg))history.pushState({ffg:1},'');};
+addEventListener('click',arm,true);
+addEventListener('popstate',()=>{if(okUser&&goBack())history.pushState({ffg:1},'');});
+setInterval(()=>{if(okUser&&!document.hidden)refreshListsSoon();},12000);
 /* ---------- BOOT ---------- */
 sb.auth.onAuthStateChange((ev,session)=>{
   if(session){const first=!me||me.id!==session.user.id;me=session.user;
