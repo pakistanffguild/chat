@@ -185,6 +185,17 @@ addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.prev
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f12'||((e.ctrlKey||e.metaKey)&&(k==='u'||k==='s'||((e.shiftKey||e.altKey)&&'ijcu'.includes(k)))))e.preventDefault();},true);
 </script>
 <style>html,body{max-width:100%;overflow-x:hidden}#loader *{animation-name:none!important}#loader i,#loader [class*=bar] *{animation-name:ld!important}.soc a:hover{transform:none}</style>
+<style id="ffg-ui">
+body{-webkit-font-smoothing:antialiased;background:radial-gradient(1000px 600px at 90% -5%,rgba(225,6,0,.16),transparent),radial-gradient(800px 500px at -10% 60%,rgba(225,6,0,.08),transparent),var(--bg)}
+.card,.mc,.st,.ch{background:linear-gradient(160deg,rgba(30,30,40,.78),rgba(14,14,20,.88));border:1px solid rgba(255,60,50,.18);border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.35);backdrop-filter:blur(10px)}
+.btn{border-radius:12px;transition:transform .2s,filter .2s,box-shadow .2s}
+h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
+input,textarea,select{border-radius:12px}
+@media(hover:hover){.mc:hover,.st:hover,.card:hover{transform:translateY(-3px);border-color:rgba(255,60,50,.45)}.btn:hover{filter:brightness(1.1);box-shadow:0 8px 22px rgba(225,6,0,.3)}}
+@media(min-width:768px) and (max-width:1099px){body{font-size:16.5px}}
+@media(min-width:1500px){body{font-size:17.5px}}
+@supports(-webkit-touch-callout:none){input,textarea,select{font-size:16px}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>

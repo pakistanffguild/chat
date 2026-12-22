@@ -413,6 +413,38 @@ body:has(.cmp) .adm{display:none}
 addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea'))e.preventDefault();});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f12'||((e.ctrlKey||e.metaKey)&&(k==='u'||k==='s'||((e.shiftKey||e.altKey)&&'ijcu'.includes(k)))))e.preventDefault();},true);
 </script>
+<style id="ffg-ui">
+:root{--line:rgba(255,60,50,.18);--card:#0f0f15;--card2:#171720}
+body{-webkit-font-smoothing:antialiased;background:radial-gradient(900px 500px at 100% -10%,rgba(225,6,0,.14),transparent),var(--bg)}
+header,#top{background:rgba(15,15,21,.88)!important;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:none!important;min-height:58px}
+header h1{font-size:17px;line-height:1.25}
+.card{background:linear-gradient(160deg,rgba(30,30,40,.82),rgba(14,14,20,.9))!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(0,0,0,.35)!important}
+.btn{border-radius:12px;box-shadow:0 4px 14px rgba(225,6,0,.25);background:linear-gradient(135deg,#ff2a1f,#b80500);transition:transform .15s,filter .15s}
+.btn:active{transform:scale(.97)}
+input,textarea,select{border-radius:14px!important}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(255,42,31,.6);outline-offset:0}
+.sec{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#f5c542}
+/* WhatsApp-style chat list */
+.row{gap:12px;padding:11px 14px!important;margin:0!important;border:0!important;border-bottom:1px solid rgba(255,255,255,.06)!important;border-radius:0!important;box-shadow:none!important;background:transparent}
+.row .av{width:50px;height:50px;flex:none;box-shadow:none}
+/* WhatsApp-style conversation */
+#msgs{gap:3px;padding:12px 4%;background-color:#08080c;background-image:radial-gradient(rgba(255,70,60,.09) 1px,transparent 1.5px);background-size:22px 22px}
+.b{position:relative;max-width:82%;width:fit-content;min-width:86px;padding:6px 10px 5px!important;border:0!important;border-radius:10px!important;border-top-left-radius:2px!important;box-shadow:0 1px 1px rgba(0,0,0,.4)!important;background:#1b1b24;align-self:flex-start;font-size:15px;line-height:1.38}
+.b.me{background:#5a1512;border-radius:10px!important;border-top-right-radius:2px!important;align-self:flex-end}
+.b small{font-size:10.5px;margin-top:0}
+textarea.cmp{border-radius:24px!important;background:#1b1b24;border:0}
+#bnav{background:rgba(15,15,21,.94)!important;backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+#bnav .nb{padding:8px 0 6px;font-size:11.5px}
+#bnav .nb.on{color:#fff}
+#bnav .nb.on svg{background:rgba(255,42,31,.28);border-radius:14px;padding:3px 14px;box-sizing:content-box}
+@media(hover:hover){.row:hover{background:var(--card2)}.card{transition:border-color .2s}.card:hover{border-color:rgba(255,60,50,.4)!important}.btn:hover{filter:brightness(1.12)}}
+/* iPhone: no zoom on focus, safe areas */
+@supports(-webkit-touch-callout:none){input,textarea,select{font-size:16px!important}header{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}}
+@media(min-width:768px){.b{max-width:68%}#msgs{padding:16px 7%}}
+@media(min-width:1100px){.b{max-width:60%}}
+@media(min-width:1500px){body{font-size:16px}.b{max-width:52%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
 <body>
 <div id="shell"><header id="top"></header><div id="cols"><nav id="side"></nav><section id="clist"></section><main id="app"></main><aside id="right"></aside></div><nav id="bnav"></nav><button id="fab" aria-label="New"></button></div>
