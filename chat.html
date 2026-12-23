@@ -474,7 +474,6 @@ input[type=checkbox]:checked::after{left:21px}
 .admbar b{color:#2be07a}.admbar .btn{width:auto;flex:none}
 </style>
 <style id="ffg-apv">
-body:not([data-nav="home"]) .adm{display:none}
 .tabs{flex:none;min-height:max-content}
 .apv .sheet{border:1px solid #ff2a1f;border-bottom:0;border-radius:22px 22px 0 0;background:linear-gradient(170deg,#220806,#0e0e14 45%);box-shadow:0 -8px 30px rgba(225,6,0,.35);padding:16px}
 .apv h3{margin:0 0 8px;font-style:italic;font-size:21px}
@@ -489,9 +488,6 @@ body:not([data-nav="home"]) .adm{display:none}
 .urow button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid rgba(255,42,31,.4);background:#111017;color:#fff}
 </style>
 <style id="ffg-set">
-body:not([data-nav="home"]):not([data-nav="set"]) .adm,body.subset[data-nav="set"] .adm{display:none}
-body:not([data-nav="home"]) .adm{display:none}
-body[data-nav="set"]:not(.subset) .adm{display:block}
 .hbrand{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;font-style:italic}
 .hbrand img{width:34px;height:34px;border-radius:50%}.hbrand em{color:#ff2a1f}
 .smenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px;padding:10px;border:1px solid #ff2a1f;border-radius:20px;box-shadow:0 0 18px rgba(225,6,0,.3);flex:none}
@@ -518,9 +514,9 @@ body[data-nav="set"]:not(.subset) .adm{display:block}
 .mi .ml{font-weight:700}.mi.r .ml{color:#ff3b30}.chev{font-size:24px;color:#fff}
 .sec,.sec2{border-left:5px solid #ff2a1f;padding-left:10px;margin-left:12px;color:#f5c542;font-weight:800}
 /* My QR & ID */
-.qrv .card{border-color:#ff2a1f!important;box-shadow:0 0 24px rgba(225,6,0,.45)!important;background:radial-gradient(400px 240px at 50% 0,rgba(225,6,0,.4),transparent),#101016!important;padding:18px}
-.qrv canvas,.qrv img:not(.av img),.qrv svg{max-width:100%;border-radius:14px}
-.qrv .mb{margin:5px;min-width:42%;padding:12px;border:1px solid #ff2a1f;border-radius:24px;background:#1a0a0c;color:#fff}
+.myqr .card{border-color:#ff2a1f!important;box-shadow:0 0 24px rgba(225,6,0,.45)!important;background:radial-gradient(400px 240px at 50% 0,rgba(225,6,0,.4),transparent),#101016!important;padding:18px}
+.myqr canvas,.myqr img:not(.av img),.myqr svg{max-width:100%;border-radius:14px}
+.myqr .mb{margin:5px;min-width:42%;padding:12px;border:1px solid #ff2a1f;border-radius:24px;background:#1a0a0c;color:#fff}
 /* Help & Support */
 body[data-nav="help"] .list details,body[data-nav="help"] .list .card{margin:5px 12px;padding:12px;border:1px solid rgba(255,42,31,.75)!important;border-radius:18px!important;background:linear-gradient(135deg,#1c0a0b,#101016);box-shadow:0 0 10px rgba(225,6,0,.25);flex:none}
 body[data-nav="help"] .list summary{display:flex;align-items:center;gap:12px;font-weight:700;list-style:none;cursor:pointer}
@@ -530,10 +526,27 @@ body[data-nav="help"] .list summary::after{content:"⌄";margin-left:auto;color:
 .secv .card,.secv .row{margin:5px 12px!important;border:1px solid rgba(255,42,31,.75)!important;border-radius:16px!important;background:linear-gradient(135deg,#1c0a0b,#101016)!important;box-shadow:0 0 10px rgba(225,6,0,.25)!important;flex:none}
 </style>
 <style id="ffg-qr">
-.qrv{overflow-y:auto}
-.qrv>*{flex:none!important}
-.qrv .card{height:auto!important;max-height:none!important;overflow:visible!important}
-body:has(.ov) .adm,body:has(.admhero) .adm{display:none!important}
+.myqr{overflow-y:auto}
+.myqr>*{flex:none!important}
+.myqr .card{height:auto!important;max-height:none!important;overflow:visible!important}
+</style>
+<style id="ffg-fit">
+/* Approvals: Home and Chats only */
+.adm{display:none!important}
+body[data-nav="d"] .adm,body[data-nav="h"] .adm,body[data-nav="g"] .adm{display:block!important}
+body:has(.ov) .adm,body:has(.cmp) .adm,body:has(.admhero) .adm{display:none!important}
+/* My QR on one screen */
+.myqr{overflow-y:auto}
+.myqr>*{flex:none!important}
+.myqr .card{margin:8px 12px!important;padding:10px!important;overflow:visible!important}
+.myqr .card .av.big{width:56px!important;height:56px!important;margin:0 auto}
+.myqr h2{margin:4px 0 0!important;font-size:19px}
+.myqr .idbig{margin:4px 0;font-size:20px}
+.myqr .qrbox{padding:8px;margin:2px auto}
+.myqr .qrbox svg{width:min(56vw,30vh)!important;height:min(56vw,30vh)!important}
+.myqr .btnrow{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.myqr .btnrow .mb{margin:0;min-width:0;padding:9px}
+.myqr .card>.sub:last-child{margin-top:6px!important;font-size:11px}
 </style>
 </head>
 <body>
@@ -2183,7 +2196,7 @@ async function myCardView(){
   const link=profileLink(p.chat_id),qrBox=el('div',{class:'qrbox'},el('div',{class:'sub'},'Loading…'));
   const copy=(t,msg)=>{try{navigator.clipboard.writeText(t);toast(msg);}catch(e){askText('Copy this',t);}};
   $app.replaceChildren(el('header',{},el('button',{onclick:()=>profileView(me.id,'Profile')},'←'),el('h1',{},'My QR & ID')),
-    el('div',{class:'list qrv'},el('div',{class:'card',style:'text-align:center'},avEl(p.display_name,p.avatar_url,'big'),
+    el('div',{class:'list myqr'},el('div',{class:'card',style:'text-align:center'},avEl(p.display_name,p.avatar_url,'big'),
       el('h2',{style:'margin-top:8px'},p.display_name),el('div',{class:'sub'},'@'+p.username),
       el('div',{class:'idbig'},p.chat_id),qrBox,
       el('div',{class:'btnrow'},mbtn('Copy ID',()=>copy(p.chat_id,'ID copied')),mbtn('Copy link',()=>copy(link,'Link copied')),
@@ -2729,7 +2742,9 @@ function gameValues(f){const [a,b,c]=f.map(x=>x.value.trim());
   if(!/^\d{5,15}$/.test(c))throw new Error('Enter a valid Guild UID (numbers only)');
   if(c!=='1041087402')throw new Error('Only PAKISTAN FF GUILD members can register (Guild UID does not match)');
   return {game_uid:a,game_name:b,guild_uid:c};}
-const isBoss=()=>(me&&me.email||'').toLowerCase()===ADMIN_EMAIL;
+const isOwner=()=>(me&&me.email||'').toLowerCase()===ADMIN_EMAIL;
+let coAdmin=false;
+const isBoss=()=>isOwner()||coAdmin;
 function gateScreen(...kids){$app.replaceChildren(el('div',{class:'gate'},el('img',{src:'icon-192.png',alt:'PAKISTAN FF GUILD'}),el('h2',{},'PAKISTAN FF GUILD'),...kids,
   el('button',{class:'link',onclick:async()=>{await sb.auth.signOut();}},'Logout'),el('button',{class:'link',onclick:toSite},'Back to website')));}
 function openApp(){okUser=me.id;document.body.classList.add('in');buildShell();listenNotifs();dashView();checkJoinLink();sessionCheck();
@@ -2737,7 +2752,8 @@ function openApp(){okUser=me.id;document.body.classList.add('in');buildShell();l
   loadUids();clearInterval(badgeTimer);
   if(isBoss()){document.querySelectorAll('.adm').forEach(x=>x.remove());document.body.append(el('button',{class:'btn adm apb',onclick:()=>approvalsView('pending')},'🛡 Approvals'));badge();badgeTimer=setInterval(badge,20000);}}
 async function gateCheck(){
-  if(!me)return;if(isBoss())return openApp();
+  if(!me)return;coAdmin=false;if(isOwner())return openApp();
+  coAdmin=(await sb.rpc('ffg_is_admin')).data===true;if(!me)return;if(coAdmin)return openApp();
   const retry=el('button',{class:'btn',onclick:gateCheck},'Check again');
   const {data,error}=await sb.from('ffg_members').select('status').eq('user_id',me.id).maybeSingle();
   if(!me)return;
@@ -2768,6 +2784,7 @@ async function approvalsView(tab){
   if(tab==='log')return logList(list,q);
   const {data,error}=await sb.from('ffg_members').select('*').in('status',tab==='out'?['blocked','removed']:[tab]).order(tab==='pending'?'created_at':'decided_at',{ascending:false,nullsFirst:false}).limit(1000);
   if(error){list.textContent=error.message;return;}
+  const admins=new Set(isOwner()&&tab==='approved'?((await sb.from('ffg_admins').select('user_id')).data||[]).map(a=>a.user_id):[]);
   const box=el('div',{style:'display:flex;flex-direction:column;gap:10px'});
   const drop=async id=>{let d=sb.from('ffg_members').delete().eq('status','rejected');if(id)d=d.eq('user_id',id);const {error}=await d;if(error)alert(error.message);else approvalsView('rejected');};
   const card=r=>{
@@ -2779,6 +2796,9 @@ async function approvalsView(tab){
       el('div',{},tab!=='approved'?el('button',{class:'mb',onclick:set('approved')},tab==='out'?'Restore':'Accept'):'',tab==='pending'?el('button',{class:'mb r',onclick:set('rejected')},'Reject'):'',
         ...(tab==='approved'?[['blocked','Block'],['removed','Left guild']].map(([v,t])=>el('button',{class:'mb r',onclick:async()=>{if(await askYes(t+': '+r.game_name+'? Chat access will be turned off.'))set(v)();}},t)):[]),
         tab==='rejected'?el('button',{class:'mb r',onclick:async()=>{if(await askYes('Delete this record?'))drop(r.user_id);}},'Delete'):'',
+        isOwner()&&tab==='approved'?el('button',{class:'mb',onclick:async()=>{const on=!admins.has(r.user_id);
+          if(!await askYes(on?'Make '+r.game_name+' an admin with full powers?':'Remove admin powers from '+r.game_name+'?'))return;
+          const {error}=await sb.rpc('ffg_set_admin',{p_user:r.user_id,p_on:on});if(error)alert(error.message);else approvalsView('approved');}},admins.has(r.user_id)?'⭐ Remove admin':'⭐ Make admin'):'',
         tab==='approved'?el('button',{class:'mb',onclick:async()=>{const np=await askText('New password for '+r.game_name+' (min 6)','');if(!np)return;
           const {error}=await sb.rpc('ffg_set_password',{p_user:r.user_id,p_pass:np});alert(error?error.message:'Password changed');}},'Set password'):''));};
   const draw=()=>{const k=q.value.trim().toLowerCase();
@@ -2825,7 +2845,7 @@ function goBack(){const o=[...document.querySelectorAll('.ov')].pop();if(o){o.re
   const nav=document.body.dataset.nav;
   if($app.querySelector('#msgs')){homeView();return true;}
   if(nav==='set'&&setCat){showCat(null);return true;}
-  if(nav!=='home'){dashView();return true;}return false;}
+  if(nav!=='d'){dashView();return true;}return false;}
 const arm=()=>{if(okUser&&!(history.state&&history.state.ffg))history.pushState({ffg:1},'');};
 addEventListener('click',arm,true);
 addEventListener('popstate',()=>{if(okUser&&goBack())history.pushState({ffg:1},'');});
